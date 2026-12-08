@@ -1,0 +1,23 @@
+# qmake / 编译产物
+build/
+*.o
+*.obj
+*.exe
+Makefile
+Makefile.*
+*.stash
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+ui_*.h
+debug/
+release/
+
+# 运行截图（放在实验报告里，不进仓库）
+shots/
+*.png
+
+# 编辑器
+.vscode/
+.qtc_clangd/
+*.user
