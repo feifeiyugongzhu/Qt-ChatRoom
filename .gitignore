@@ -17,6 +17,9 @@ release/
 shots/
 *.png
 
+# 录屏产物（视频本地保存，不占仓库体积）
+demo/
+
 # 编辑器
 .vscode/
 .qtc_clangd/

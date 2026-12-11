@@ -45,6 +45,15 @@ int main(int argc, char *argv[])
     const QCommandLineOption quitOption(QStringLiteral("quit-at"),
                                         QStringLiteral("定时退出，毫秒"), QStringLiteral("ms"),
                                         QStringLiteral("0"));
+    const QCommandLineOption logoutOption(QStringLiteral("logout-at"),
+                                          QStringLiteral("定时点“断开”，窗口保留（录制演示用）"),
+                                          QStringLiteral("ms"), QStringLiteral("0"));
+    const QCommandLineOption posOption(QStringLiteral("pos"),
+                                       QStringLiteral("窗口位置 x,y（录制演示用）"),
+                                       QStringLiteral("x,y"));
+    const QCommandLineOption sizeOption(QStringLiteral("size"),
+                                        QStringLiteral("窗口尺寸 宽x高（录制演示用）"),
+                                        QStringLiteral("w,h"));
     parser.addOption(nameOption);
     parser.addOption(hostOption);
     parser.addOption(portOption);
@@ -55,6 +64,9 @@ int main(int argc, char *argv[])
     parser.addOption(shotOption);
     parser.addOption(shotAtOption);
     parser.addOption(quitOption);
+    parser.addOption(logoutOption);
+    parser.addOption(posOption);
+    parser.addOption(sizeOption);
     parser.process(app);
 
     const QString name = parser.value(nameOption);
@@ -63,10 +75,24 @@ int main(int argc, char *argv[])
     const QString shotPath = parser.value(shotOption);
     const int shotAt = parser.value(shotAtOption).toInt();
     const int quitAt = parser.value(quitOption).toInt();
+    const int logoutAt = parser.value(logoutOption).toInt();
 
     ClientWindow window;
     if (!name.isEmpty())
         window.setLoginFields(name, host, port);
+
+    // 录制演示时四个窗口要摆得整齐，位置和尺寸都从命令行给
+    if (parser.isSet(sizeOption)) {
+        const QStringList parts = parser.value(sizeOption).split(QLatin1Char('x'));
+        if (parts.size() == 2)
+            window.resize(parts.at(0).toInt(), parts.at(1).toInt());
+    }
+    if (parser.isSet(posOption)) {
+        const QStringList parts = parser.value(posOption).split(QLatin1Char(','));
+        if (parts.size() == 2)
+            window.move(parts.at(0).toInt(), parts.at(1).toInt());
+    }
+
     window.show();
 
     if (parser.isSet(autoOption)) {
@@ -108,6 +134,10 @@ int main(int argc, char *argv[])
             if (quitAt <= 0)
                 app.quit();          // 指定了 quit-at 就继续在线，让服务器那边还能统计到
         });
+    }
+
+    if (logoutAt > 0) {                 // 只断开连接，窗口留着继续显示聊天记录
+        QTimer::singleShot(logoutAt, &window, [&window] { window.disconnectNow(); });
     }
 
     if (quitAt > 0) {
